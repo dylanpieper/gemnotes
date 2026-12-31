@@ -10,6 +10,14 @@ I built this app for my wife, Julia ❤️, so she could track her hours toward 
 
 If you want to use this app to track your own hours toward licensure, go to [gemnotes](https://dylanpieper-gemnotes.share.connect.posit.cloud/) and sign in with your Google account. Your data is private to you, and you can delete your account and data at any time. Questions? Email me at dylanpieper@gmail.com.
 
+## How hours count
+
+- Therapy, supervision, and admin/other hours count toward licensure up to the goal of each category.
+- Relational hours are a minimum in the therapy goal. Extra relational hours can fill the therapy goal, but extra individual hours cannot replace relational hours.
+- Individual supervision and group supervision each count up to their own goal.
+- Overall progress is 100% only when all goals are met.
+- Entries, charts, reports, and exports include all logged hours.
+
 ## Requirements
 
 - Use R version 4.3 or a later version.

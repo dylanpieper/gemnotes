@@ -487,43 +487,25 @@ server <- function(
       ))
     }
 
-    if (progress_data$licensure_total == 0) {
+    if (!progress_data$has_hours) {
       return(empty_state(
         "No hours logged yet — track your first entry to start seeing your licensure progress here."
       ))
     }
 
-    recent_hours_query <- sprintf(
-      "
-      WITH monthly_data AS (
-        SELECT
-          date_trunc('month', start_date)::date as month,
-          SUM(individual + relational_couple + relational_family +
-              supervision_individual + supervision_group + consultation +
-              case_notes + session_plan + emails + letters +
-              staff_meetings + cont_ed + exam_prep + travel + shopping + other) as monthly_total
-        FROM %s
-        WHERE start_date >= current_date - interval '3 months'
-        GROUP BY date_trunc('month', start_date)
-        ORDER BY date_trunc('month', start_date) DESC
-      )
-      SELECT AVG(monthly_total) as avg_monthly_hours
-      FROM monthly_data",
-      tbl
-    )
-
-    recent_avg <- dbGetQuery(pool, recent_hours_query)
-    avg_monthly_hours <- as.numeric(recent_avg$avg_monthly_hours)
-
-    estimated_completion_date <- if (
-      is.na(avg_monthly_hours) || avg_monthly_hours <= 0
-    ) {
+    months_remaining <- progress_data$months_remaining
+    estimated_completion_date <- if (is.na(months_remaining)) {
       "..."
+    } else if (months_remaining == 0) {
+      "All goals met"
     } else {
-      months_remaining <- ceiling(
-        progress_data$licensure_remaining / avg_monthly_hours
-      )
-      format(Sys.Date() + months(months_remaining), "%B %Y")
+      this_month <- as.Date(format(Sys.Date(), "%Y-%m-01"))
+      completion_month <- seq(
+        this_month,
+        by = "month",
+        length.out = months_remaining + 1
+      )[months_remaining + 1]
+      format(completion_month, "%B %Y")
     }
 
     licensure$render_licensure_progress(
