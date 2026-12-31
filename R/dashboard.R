@@ -2,6 +2,7 @@ box::use(
   shiny[
     tagList,
     tags,
+    HTML,
     conditionalPanel,
     div,
     h2,
@@ -145,13 +146,22 @@ tagList(
       href = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>💎</text></svg>"
     ),
     tags$script(src = "https://accounts.google.com/gsi/client", async = NA, defer = NA),
-    tags$script(
+    tags$script(HTML(
       "
       function onGoogleCredential(response) {
         Shiny.setInputValue('google_credential', response.credential, {priority: 'event'});
       }
+
+      // Browsers step a focused number input on scroll, which changes logged
+      // hours by accident. Drop focus so the page scrolls instead.
+      document.addEventListener('wheel', function(event) {
+        const field = document.activeElement;
+        if (field === event.target && field.matches('input[type=number]')) {
+          field.blur();
+        }
+      }, {capture: true, passive: true});
       "
-    )
+    ))
   ),
   app_css,
   waiter_preloader(html = spin_heart(), color = "#C11C84"),
